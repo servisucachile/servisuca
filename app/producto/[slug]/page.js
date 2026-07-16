@@ -13,6 +13,7 @@ import Gallery from '@/components/Gallery';
 import WhatsAppIcon from '@/components/WhatsAppIcon';
 
 export const dynamic = 'force-dynamic';
+export const fetchCache = 'force-no-store';
 
 // Busca el producto cuyo nombre coincide con el slug de la URL.
 // Si hay nombres repetidos, gana el más reciente.

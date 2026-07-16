@@ -13,6 +13,7 @@ import ProductCard from '@/components/ProductCard';
 import FloatingWhatsApp from '@/components/FloatingWhatsApp';
 
 export const dynamic = 'force-dynamic';
+export const fetchCache = 'force-no-store';
 
 export default async function HomePage({ searchParams }) {
   const [products, whatsapp] = await Promise.all([
