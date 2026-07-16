@@ -1,0 +1,17 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Fondo oscuro industrial en toda la aplicación */
+body {
+  @apply bg-zinc-950 text-zinc-100 antialiased;
+}
+
+/* Barra de filtros deslizable en celular, sin barra de scroll visible */
+.scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}

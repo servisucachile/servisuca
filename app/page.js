@@ -1,0 +1,88 @@
+// ============================================================
+// CATÁLOGO PÚBLICO (página principal)
+// Se renderiza en el servidor en cada visita para mostrar
+// siempre el stock actualizado.
+// ============================================================
+import { fetchProducts, fetchWhatsappNumber } from '@/lib/supabase';
+import { sortProducts } from '@/lib/utils';
+import { CATEGORIES } from '@/lib/constants';
+import Header from '@/components/Header';
+import Footer from '@/components/Footer';
+import CategoryFilter from '@/components/CategoryFilter';
+import ProductCard from '@/components/ProductCard';
+import FloatingWhatsApp from '@/components/FloatingWhatsApp';
+
+export const dynamic = 'force-dynamic';
+
+export default async function HomePage({ searchParams }) {
+  const [products, whatsapp] = await Promise.all([
+    fetchProducts(),
+    fetchWhatsappNumber(),
+  ]);
+
+  // Filtro por categoría desde la URL: /?categoria=Hornos+y+Cocción
+  const activeCategory = searchParams?.categoria || null;
+  const filtered = activeCategory
+    ? products.filter((p) => p.category === activeCategory)
+    : products;
+
+  const sorted = sortProducts(filtered);
+  const availableCount = products.filter((p) => p.status === 'available').length;
+
+  return (
+    <div className="min-h-screen flex flex-col">
+      <Header whatsapp={whatsapp} />
+
+      {/* Franja de propuesta de valor + urgencia */}
+      <section className="border-b border-zinc-800 bg-gradient-to-r from-zinc-900 via-zinc-950 to-zinc-900">
+        <div className="max-w-6xl mx-auto px-4 py-6 sm:py-8">
+          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">
+            Equipamiento de remate,{' '}
+            <span className="text-amber-500">reacondicionado a nuevo</span>
+          </h1>
+          <p className="mt-2 text-zinc-400 text-sm sm:text-base max-w-2xl">
+            Stock limitado y en constante rotación. Cada equipo es único: si lo
+            ves disponible, consúltalo hoy — mañana puede estar vendido.
+          </p>
+          {availableCount > 0 && (
+            <p className="mt-3 inline-flex items-center gap-2 text-sm font-medium text-emerald-400">
+              <span className="relative flex h-2.5 w-2.5">
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
+              </span>
+              {availableCount} {availableCount === 1 ? 'equipo disponible' : 'equipos disponibles'} ahora
+            </p>
+          )}
+        </div>
+      </section>
+
+      {/* Barra de filtros por categoría */}
+      <CategoryFilter categories={CATEGORIES} active={activeCategory} />
+
+      {/* Grid de productos */}
+      <main className="flex-1 max-w-6xl mx-auto w-full px-4 py-6">
+        {sorted.length === 0 ? (
+          <div className="text-center py-20 text-zinc-500">
+            <p className="text-lg font-medium">
+              {activeCategory
+                ? 'No hay equipos en esta categoría por ahora.'
+                : 'Pronto publicaremos nuevos equipos.'}
+            </p>
+            <p className="mt-2 text-sm">
+              Consúltanos por WhatsApp: llegan equipos nuevos cada semana.
+            </p>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
+            {sorted.map((product) => (
+              <ProductCard key={product.id} product={product} />
+            ))}
+          </div>
+        )}
+      </main>
+
+      <Footer whatsapp={whatsapp} />
+      <FloatingWhatsApp whatsapp={whatsapp} />
+    </div>
+  );
+}

@@ -1,0 +1,16 @@
+# Dependencias
+/node_modules
+
+# Next.js
+/.next
+/out
+
+# Variables de entorno (NUNCA subir a GitHub)
+.env
+.env.local
+.env.production
+
+# Otros
+.DS_Store
+*.log
+.vercel
