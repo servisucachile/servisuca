@@ -38,8 +38,8 @@ export default async function HomePage({ searchParams }) {
       <section className="border-b border-zinc-800 bg-gradient-to-r from-zinc-900 via-zinc-950 to-zinc-900">
         <div className="max-w-6xl mx-auto px-4 py-6 sm:py-8">
           <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">
-            Equipamiento de remate,{' '}
-            <span className="text-amber-500">reacondicionado a nuevo</span>
+            Equipos gastronómicos{' '}
+            <span className="text-amber-500">nuevos y repotenciados</span>
           </h1>
           <p className="mt-2 text-zinc-400 text-sm sm:text-base max-w-2xl">
             Stock limitado y en constante rotación. Cada equipo es único: si lo
