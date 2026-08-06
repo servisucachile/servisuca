@@ -14,8 +14,8 @@ import { STATUS_LABELS, CONDITION_LABELS } from '@/lib/constants';
 
 const STATUS_BUTTON_STYLES = {
   available: 'bg-emerald-600 text-white',
-  reserved: 'bg-yellow-500 text-zinc-950',
-  sold: 'bg-zinc-600 text-white',
+  reserved: 'bg-amber-500 text-ink-950',
+  sold: 'bg-ink-600 text-white',
 };
 
 export default function AdminPage() {
@@ -95,13 +95,13 @@ export default function AdminPage() {
             <p className="text-3xl font-black text-emerald-400">{counts.available}</p>
             <p className="text-xs text-emerald-300/80 font-medium mt-1">Disponibles</p>
           </div>
-          <div className="rounded-xl border border-yellow-500/30 bg-yellow-500/10 p-4 text-center">
-            <p className="text-3xl font-black text-yellow-400">{counts.reserved}</p>
-            <p className="text-xs text-yellow-300/80 font-medium mt-1">Reservados</p>
+          <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-4 text-center">
+            <p className="text-3xl font-black text-amber-400">{counts.reserved}</p>
+            <p className="text-xs text-amber-300/80 font-medium mt-1">Reservados</p>
           </div>
-          <div className="rounded-xl border border-zinc-600 bg-zinc-800/50 p-4 text-center">
-            <p className="text-3xl font-black text-zinc-300">{counts.sold}</p>
-            <p className="text-xs text-zinc-400 font-medium mt-1">Vendidos</p>
+          <div className="rounded-xl border border-ink-600 bg-ink-800/50 p-4 text-center">
+            <p className="text-3xl font-black text-ink-300">{counts.sold}</p>
+            <p className="text-xs text-ink-400 font-medium mt-1">Vendidos</p>
           </div>
         </div>
 
@@ -109,20 +109,20 @@ export default function AdminPage() {
           <h1 className="text-lg font-bold">Productos ({products.length})</h1>
           <Link
             href="/admin/nuevo"
-            className="rounded-lg bg-amber-500 px-4 py-2 text-sm font-bold text-zinc-950 hover:bg-amber-400 transition-colors"
+            className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-bold text-white hover:bg-brand-500 transition-colors"
           >
             + Agregar producto
           </Link>
         </div>
 
-        {loading && <p className="mt-8 text-center text-zinc-500">Cargando…</p>}
+        {loading && <p className="mt-8 text-center text-ink-500">Cargando…</p>}
         {error && (
           <p className="mt-6 rounded-lg bg-red-500/10 border border-red-500/30 px-4 py-3 text-sm text-red-400">
             {error} — Revisa que Supabase esté configurado (ver README.md).
           </p>
         )}
         {!loading && !error && products.length === 0 && (
-          <div className="mt-12 text-center text-zinc-500">
+          <div className="mt-12 text-center text-ink-500">
             <p className="font-medium">Aún no hay productos.</p>
             <p className="text-sm mt-1">Agrega el primero con el botón "+ Agregar producto".</p>
           </div>
@@ -133,13 +133,13 @@ export default function AdminPage() {
           {products.map((p) => (
             <li
               key={p.id}
-              className={`rounded-xl border border-zinc-800 bg-zinc-900 p-3 sm:p-4 ${
+              className={`rounded-xl border border-ink-800 bg-ink-900 p-3 sm:p-4 ${
                 busyId === p.id ? 'opacity-60 pointer-events-none' : ''
               }`}
             >
               <div className="flex gap-3">
                 {/* Miniatura */}
-                <div className="relative h-20 w-24 shrink-0 rounded-lg overflow-hidden bg-zinc-800">
+                <div className="relative h-20 w-24 shrink-0 rounded-lg overflow-hidden bg-ink-800">
                   {p.images?.[0] ? (
                     <Image
                       src={p.images[0]}
@@ -150,7 +150,7 @@ export default function AdminPage() {
                       className="object-cover"
                     />
                   ) : (
-                    <div className="absolute inset-0 flex items-center justify-center text-[10px] text-zinc-600">
+                    <div className="absolute inset-0 flex items-center justify-center text-[10px] text-ink-500">
                       Sin foto
                     </div>
                   )}
@@ -159,17 +159,17 @@ export default function AdminPage() {
                 {/* Datos */}
                 <div className="min-w-0 flex-1">
                   <p className="font-semibold text-white leading-snug line-clamp-1">{p.name}</p>
-                  <p className="text-xs text-zinc-400 mt-0.5">
+                  <p className="text-xs text-ink-400 mt-0.5">
                     {p.category} · {CONDITION_LABELS[p.condition]}
                   </p>
-                  <p className="text-amber-400 font-bold mt-1">{formatCLP(p.price)}</p>
+                  <p className="text-brand-300 font-bold mt-1">{formatCLP(p.price)}</p>
                 </div>
 
                 {/* Acciones editar / eliminar */}
                 <div className="flex flex-col gap-2 shrink-0">
                   <Link
                     href={`/admin/editar/${p.id}`}
-                    className="rounded-lg bg-zinc-800 px-3 py-1.5 text-xs font-medium text-zinc-200 hover:bg-zinc-700 text-center transition-colors"
+                    className="rounded-lg bg-ink-800 px-3 py-1.5 text-xs font-medium text-ink-200 hover:bg-ink-700 text-center transition-colors"
                   >
                     Editar
                   </Link>
@@ -188,10 +188,10 @@ export default function AdminPage() {
                   <button
                     key={status}
                     onClick={() => p.status !== status && changeStatus(p.id, status)}
-                    className={`flex-1 rounded-lg py-1.5 text-xs font-bold transition-colors ${
+                    className={`flex-1 rounded-lg py-2 text-xs font-bold transition-colors ${
                       p.status === status
                         ? STATUS_BUTTON_STYLES[status]
-                        : 'bg-zinc-800 text-zinc-500 hover:bg-zinc-700 hover:text-zinc-300'
+                        : 'bg-ink-800 text-ink-500 hover:bg-ink-700 hover:text-ink-200'
                     }`}
                   >
                     {STATUS_LABELS[status]}

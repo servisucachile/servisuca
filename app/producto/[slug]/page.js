@@ -70,7 +70,7 @@ export default async function ProductPage({ params }) {
         {/* Volver al catálogo */}
         <Link
           href="/"
-          className="inline-flex items-center gap-1 text-sm text-zinc-400 hover:text-amber-400 transition-colors mb-4"
+          className="inline-flex items-center gap-1 text-sm text-ink-400 hover:text-brand-300 transition-colors mb-4"
         >
           ← Volver al catálogo
         </Link>
@@ -82,7 +82,7 @@ export default async function ProductPage({ params }) {
           {/* Información del producto */}
           <div>
             <div className="flex flex-wrap items-center gap-2">
-              <span className="text-sm text-amber-500 font-medium">
+              <span className="text-sm text-brand-400 font-medium">
                 {product.category}
               </span>
               <span
@@ -90,8 +90,8 @@ export default async function ProductPage({ params }) {
                   isAvailable
                     ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/40'
                     : product.status === 'reserved'
-                      ? 'bg-yellow-500/15 text-yellow-400 border-yellow-500/40'
-                      : 'bg-zinc-500/15 text-zinc-400 border-zinc-500/40'
+                      ? 'bg-amber-500/15 text-amber-400 border-amber-500/40'
+                      : 'bg-ink-500/15 text-ink-400 border-ink-500/40'
                 }`}
               >
                 {STATUS_LABELS[product.status]}
@@ -99,8 +99,8 @@ export default async function ProductPage({ params }) {
               <span
                 className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${
                   product.condition === 'new'
-                    ? 'bg-sky-500/90 text-white'
-                    : 'bg-amber-500/90 text-zinc-950'
+                    ? 'bg-brand-400 text-ink-950'
+                    : 'bg-ink-200 text-ink-900'
                 }`}
               >
                 {CONDITION_LABELS[product.condition]}
@@ -111,23 +111,23 @@ export default async function ProductPage({ params }) {
               {product.name}
             </h1>
 
-            <p className="mt-3 text-3xl font-black text-amber-400">
+            <p className="mt-3 text-3xl font-black text-brand-300">
               {formatCLP(product.price)}
             </p>
 
             {/* Urgencia */}
             {isAvailable && (
               <p className="mt-3 inline-flex items-center gap-2 rounded-lg bg-red-600/10 border border-red-600/30 px-3 py-2 text-sm font-semibold text-red-400">
-                ⚡ Última unidad — stock de remate, no se repite
+                ⚡ Última unidad — stock limitado, no se repite
               </p>
             )}
             {product.status === 'reserved' && (
-              <p className="mt-3 inline-flex items-center gap-2 rounded-lg bg-yellow-600/10 border border-yellow-600/30 px-3 py-2 text-sm font-semibold text-yellow-400">
+              <p className="mt-3 inline-flex items-center gap-2 rounded-lg bg-amber-600/10 border border-amber-600/30 px-3 py-2 text-sm font-semibold text-amber-400">
                 Este equipo está reservado. Consúltanos por equipos similares.
               </p>
             )}
             {isSold && (
-              <p className="mt-3 inline-flex items-center gap-2 rounded-lg bg-zinc-700/20 border border-zinc-700 px-3 py-2 text-sm font-semibold text-zinc-400">
+              <p className="mt-3 inline-flex items-center gap-2 rounded-lg bg-ink-700/30 border border-ink-700 px-3 py-2 text-sm font-semibold text-ink-400">
                 Este equipo ya fue vendido. Consúltanos por equipos similares.
               </p>
             )}
@@ -142,17 +142,17 @@ export default async function ProductPage({ params }) {
               <WhatsAppIcon className="w-6 h-6" />
               {isAvailable ? 'Consultar por WhatsApp' : 'Consultar equipos similares'}
             </a>
-            <p className="mt-2 text-center text-xs text-zinc-500">
+            <p className="mt-2 text-center text-xs text-ink-500">
               Respuesta rápida en horario comercial
             </p>
 
             {/* Descripción */}
             {product.description && (
               <div className="mt-8">
-                <h2 className="text-sm font-bold uppercase tracking-wide text-zinc-400">
+                <h2 className="text-sm font-bold uppercase tracking-wide text-ink-400">
                   Descripción
                 </h2>
-                <p className="mt-2 text-zinc-300 whitespace-pre-line leading-relaxed">
+                <p className="mt-2 text-ink-200 whitespace-pre-line leading-relaxed">
                   {product.description}
                 </p>
               </div>
@@ -161,13 +161,13 @@ export default async function ProductPage({ params }) {
             {/* Ficha técnica (solo si hay datos) */}
             {specs.length > 0 && (
               <div className="mt-8">
-                <h2 className="text-sm font-bold uppercase tracking-wide text-zinc-400">
+                <h2 className="text-sm font-bold uppercase tracking-wide text-ink-400">
                   Ficha técnica
                 </h2>
-                <dl className="mt-2 divide-y divide-zinc-800 rounded-xl border border-zinc-800 bg-zinc-900">
+                <dl className="mt-2 divide-y divide-ink-800 rounded-xl border border-ink-800 bg-ink-900">
                   {specs.map(([label, value]) => (
                     <div key={label} className="flex justify-between px-4 py-3 text-sm">
-                      <dt className="text-zinc-400">{label}</dt>
+                      <dt className="text-ink-400">{label}</dt>
                       <dd className="font-medium text-white text-right">{value}</dd>
                     </div>
                   ))}

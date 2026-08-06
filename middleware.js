@@ -13,9 +13,24 @@ export function middleware(request) {
     return NextResponse.next();
   }
 
-  // Credenciales definidas en las variables de entorno
-  const user = process.env.ADMIN_USER || 'admin';
-  const pass = process.env.ADMIN_PASSWORD || 'servisuca2024';
+  // Credenciales definidas en las variables de entorno.
+  // No hay valores por defecto a propósito: si no están configuradas,
+  // el panel queda cerrado en vez de quedar abierto con una clave conocida.
+  const user = process.env.ADMIN_USER;
+  const pass = process.env.ADMIN_PASSWORD;
+
+  if (!user || !pass) {
+    if (pathname.startsWith('/api/')) {
+      return NextResponse.json(
+        { error: 'El panel no está configurado (faltan ADMIN_USER y ADMIN_PASSWORD)' },
+        { status: 503 }
+      );
+    }
+    const loginUrl = request.nextUrl.clone();
+    loginUrl.pathname = '/admin/login';
+    return NextResponse.redirect(loginUrl);
+  }
+
   const expectedToken = btoa(`${user}:${pass}`);
 
   const sessionToken = request.cookies.get('servisuca_session')?.value;

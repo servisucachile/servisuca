@@ -35,13 +35,13 @@ export default async function HomePage({ searchParams }) {
       <Header whatsapp={whatsapp} />
 
       {/* Franja de propuesta de valor + urgencia */}
-      <section className="border-b border-zinc-800 bg-gradient-to-r from-zinc-900 via-zinc-950 to-zinc-900">
+      <section className="border-b border-ink-800 bg-gradient-to-r from-brand-950 via-ink-950 to-brand-950">
         <div className="max-w-6xl mx-auto px-4 py-6 sm:py-8">
           <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">
             Equipos gastronómicos{' '}
-            <span className="text-amber-500">nuevos y repotenciados</span>
+            <span className="text-brand-300">nuevos y repotenciados</span>
           </h1>
-          <p className="mt-2 text-zinc-400 text-sm sm:text-base max-w-2xl">
+          <p className="mt-2 text-ink-300 text-sm sm:text-base max-w-2xl">
             Stock limitado y en constante rotación. Cada equipo es único: si lo
             ves disponible, consúltalo hoy — mañana puede estar vendido.
           </p>
@@ -63,7 +63,7 @@ export default async function HomePage({ searchParams }) {
       {/* Grid de productos */}
       <main className="flex-1 max-w-6xl mx-auto w-full px-4 py-6">
         {sorted.length === 0 ? (
-          <div className="text-center py-20 text-zinc-500">
+          <div className="text-center py-20 text-ink-400">
             <p className="text-lg font-medium">
               {activeCategory
                 ? 'No hay equipos en esta categoría por ahora.'

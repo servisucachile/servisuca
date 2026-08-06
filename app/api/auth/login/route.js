@@ -8,8 +8,20 @@ import { NextResponse } from 'next/server';
 export async function POST(request) {
   const { username, password } = await request.json();
 
-  const user = process.env.ADMIN_USER || 'admin';
-  const pass = process.env.ADMIN_PASSWORD || 'servisuca2024';
+  // Sin valores por defecto: si no hay credenciales configuradas,
+  // nadie puede entrar al panel.
+  const user = process.env.ADMIN_USER;
+  const pass = process.env.ADMIN_PASSWORD;
+
+  if (!user || !pass) {
+    return NextResponse.json(
+      {
+        error:
+          'El panel aún no está configurado. Define ADMIN_USER y ADMIN_PASSWORD en las variables de entorno.',
+      },
+      { status: 503 }
+    );
+  }
 
   if (username === user && password === pass) {
     const token = Buffer.from(`${user}:${pass}`).toString('base64');

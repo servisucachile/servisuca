@@ -5,12 +5,12 @@ import Link from 'next/link';
 export default function CategoryFilter({ categories, active }) {
   const baseClass =
     'shrink-0 rounded-full px-4 py-1.5 text-sm font-medium transition-colors border';
-  const activeClass = 'bg-amber-500 text-zinc-950 border-amber-500';
+  const activeClass = 'bg-brand-600 text-white border-brand-600';
   const inactiveClass =
-    'bg-zinc-900 text-zinc-300 border-zinc-700 hover:border-amber-500/60 hover:text-white';
+    'bg-ink-900 text-ink-300 border-ink-700 hover:border-brand-500 hover:text-white';
 
   return (
-    <nav className="sticky top-16 z-30 border-b border-zinc-800 bg-zinc-950/95 backdrop-blur">
+    <nav className="sticky top-16 z-30 border-b border-ink-800 bg-ink-950/95 backdrop-blur">
       <div className="max-w-6xl mx-auto px-4 py-3 flex gap-2 overflow-x-auto scrollbar-hide">
         <Link href="/" className={`${baseClass} ${!active ? activeClass : inactiveClass}`}>
           Todos

@@ -2,9 +2,19 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Fondo oscuro industrial en toda la aplicación */
+/* ============================================================
+   BASE
+   ============================================================ */
+html {
+  /* Evita que iOS reescale el texto al girar el teléfono */
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  /* Quita el destello gris al tocar elementos en iPhone */
+  -webkit-tap-highlight-color: transparent;
+}
+
 body {
-  @apply bg-zinc-950 text-zinc-100 antialiased;
+  @apply bg-ink-950 text-ink-100 antialiased;
 }
 
 /* Barra de filtros deslizable en celular, sin barra de scroll visible */
@@ -14,4 +24,60 @@ body {
 }
 .scrollbar-hide::-webkit-scrollbar {
   display: none;
+}
+
+/* ============================================================
+   TECLADO Y CAMPOS EN iPHONE
+   Ajustes para que el teclado de iOS se comporte con normalidad.
+   ============================================================ */
+
+input,
+select,
+textarea {
+  /* CLAVE: si un campo mide menos de 16px, iOS hace zoom automático
+     al tocarlo y deja la página descuadrada. Con 16px no ocurre. */
+  font-size: 16px;
+
+  /* Quita el estilo nativo de iOS (sombras internas y bordes redondeados
+     propios) para que los campos se vean igual en todos los teléfonos */
+  -webkit-appearance: none;
+  appearance: none;
+
+  /* Al abrirse el teclado, iOS desplaza el campo hacia arriba.
+     Este margen evita que el encabezado fijo lo tape. */
+  scroll-margin-top: 6rem;
+  scroll-margin-bottom: 6rem;
+}
+
+/* El selector necesita su propia flecha al quitarle el estilo nativo */
+select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='%238697b4'%3E%3Cpath fill-rule='evenodd' d='M5.23 7.21a.75.75 0 011.06.02L10 11.17l3.71-3.94a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z' clip-rule='evenodd'/%3E%3C/svg%3E");
+  background-position: right 0.6rem center;
+  background-repeat: no-repeat;
+  background-size: 1.25rem;
+  padding-right: 2.25rem;
+}
+
+/* Respuesta inmediata al toque: sin retardo de 300 ms ni zoom por doble toque */
+button,
+a,
+label,
+select,
+[role='button'] {
+  touch-action: manipulation;
+}
+
+/* Quita las flechitas de los campos numéricos */
+input[type='number']::-webkit-outer-spin-button,
+input[type='number']::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+input[type='number'] {
+  -moz-appearance: textfield;
+}
+
+/* Respeta la zona segura del iPhone (barra inferior) */
+.safe-bottom {
+  bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px));
 }

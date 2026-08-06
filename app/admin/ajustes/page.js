@@ -49,22 +49,29 @@ export default function SettingsPage() {
 
         <form
           onSubmit={handleSave}
-          className="rounded-xl border border-zinc-800 bg-zinc-900 p-5 space-y-4"
+          className="rounded-xl border border-ink-800 bg-ink-900 p-5 space-y-4"
         >
           <div>
-            <label htmlFor="whatsapp" className="block text-sm font-medium text-zinc-300 mb-1">
+            <label htmlFor="whatsapp" className="block text-sm font-medium text-ink-300 mb-1">
               Número de WhatsApp del negocio
             </label>
             <input
               id="whatsapp"
+              name="whatsapp"
+              // Teclado de teléfono en el iPhone, con el signo + disponible
               type="tel"
+              inputMode="tel"
+              autoComplete="tel"
+              autoCorrect="off"
+              spellCheck={false}
+              enterKeyHint="done"
               value={whatsapp}
               onChange={(e) => setWhatsapp(e.target.value)}
               placeholder="+56972299218"
               disabled={loading}
-              className="w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2.5 text-white focus:border-amber-500 focus:outline-none disabled:opacity-50"
+              className="w-full rounded-lg border border-ink-700 bg-ink-950 px-3 py-2.5 text-white placeholder:text-ink-500 focus:border-brand-500 focus:outline-none disabled:opacity-50"
             />
-            <p className="mt-2 text-xs text-zinc-500">
+            <p className="mt-2 text-xs text-ink-500">
               Incluye el código de país. Ejemplo: +56972299218. Todos los botones de
               WhatsApp del catálogo usarán este número de inmediato.
             </p>
@@ -85,18 +92,18 @@ export default function SettingsPage() {
           <button
             type="submit"
             disabled={saving || loading}
-            className="w-full rounded-lg bg-amber-500 py-3 font-bold text-zinc-950 hover:bg-amber-400 transition-colors disabled:opacity-50"
+            className="w-full rounded-lg bg-brand-600 py-3 font-bold text-white hover:bg-brand-500 transition-colors disabled:opacity-50"
           >
             {saving ? 'Guardando…' : 'Guardar cambios'}
           </button>
         </form>
 
-        <div className="mt-6 rounded-xl border border-zinc-800 bg-zinc-900 p-5 text-sm text-zinc-400 space-y-2">
-          <p className="font-semibold text-zinc-300">Cambiar usuario y contraseña del panel</p>
+        <div className="mt-6 rounded-xl border border-ink-800 bg-ink-900 p-5 text-sm text-ink-400 space-y-2">
+          <p className="font-semibold text-ink-200">Cambiar usuario y contraseña del panel</p>
           <p>
             Las credenciales se definen en las variables de entorno{' '}
-            <code className="text-amber-400">ADMIN_USER</code> y{' '}
-            <code className="text-amber-400">ADMIN_PASSWORD</code>. En Vercel:
+            <code className="text-brand-300">ADMIN_USER</code> y{' '}
+            <code className="text-brand-300">ADMIN_PASSWORD</code>. En Vercel:
             Settings → Environment Variables → editar y volver a desplegar.
           </p>
         </div>

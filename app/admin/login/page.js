@@ -5,6 +5,7 @@
 // ============================================================
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { LogoFull } from '@/components/Logo';
 
 export default function LoginPage() {
   const router = useRouter();
@@ -37,46 +38,58 @@ export default function LoginPage() {
     }
   }
 
+  const inputClass =
+    'w-full rounded-lg border border-ink-700 bg-ink-950 px-3 py-2.5 text-white focus:border-brand-500 focus:outline-none';
+
   return (
-    <div className="min-h-screen flex items-center justify-center px-4">
+    <div className="min-h-screen flex items-center justify-center px-4 py-10">
       <form
         onSubmit={handleSubmit}
-        className="w-full max-w-sm rounded-2xl border border-zinc-800 bg-zinc-900 p-6 space-y-4"
+        className="w-full max-w-sm rounded-2xl border border-ink-800 bg-ink-900 p-6 space-y-4"
       >
-        <div className="text-center">
-          <p className="text-2xl font-black">
-            SERVI<span className="text-amber-500">SUCA</span>
-          </p>
-          <p className="text-sm text-zinc-400">Panel de administración</p>
+        <div className="flex flex-col items-center gap-2">
+          <LogoFull className="w-40" />
+          <p className="text-sm text-ink-400">Panel de administración</p>
         </div>
 
         <div>
-          <label htmlFor="username" className="block text-sm font-medium text-zinc-300 mb-1">
+          <label htmlFor="username" className="block text-sm font-medium text-ink-300 mb-1">
             Usuario
           </label>
           <input
             id="username"
+            name="username"
             type="text"
             value={username}
             onChange={(e) => setUsername(e.target.value)}
             required
             autoComplete="username"
-            className="w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2.5 text-white focus:border-amber-500 focus:outline-none"
+            // Sin mayúscula automática ni corrector: el usuario va en minúsculas
+            autoCapitalize="none"
+            autoCorrect="off"
+            spellCheck={false}
+            enterKeyHint="next"
+            className={inputClass}
           />
         </div>
 
         <div>
-          <label htmlFor="password" className="block text-sm font-medium text-zinc-300 mb-1">
+          <label htmlFor="password" className="block text-sm font-medium text-ink-300 mb-1">
             Contraseña
           </label>
           <input
             id="password"
+            name="password"
             type="password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             required
             autoComplete="current-password"
-            className="w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2.5 text-white focus:border-amber-500 focus:outline-none"
+            autoCapitalize="none"
+            autoCorrect="off"
+            spellCheck={false}
+            enterKeyHint="go"
+            className={inputClass}
           />
         </div>
 
@@ -89,7 +102,7 @@ export default function LoginPage() {
         <button
           type="submit"
           disabled={loading}
-          className="w-full rounded-lg bg-amber-500 py-2.5 font-bold text-zinc-950 hover:bg-amber-400 transition-colors disabled:opacity-50"
+          className="w-full rounded-lg bg-brand-600 py-3 font-bold text-white hover:bg-brand-500 transition-colors disabled:opacity-50"
         >
           {loading ? 'Entrando…' : 'Entrar'}
         </button>
