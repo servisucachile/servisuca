@@ -8,6 +8,11 @@ import { getSupabaseAdmin } from '@/lib/supabaseAdmin';
 
 export const runtime = 'nodejs';
 
+// El servidor solo admite envíos de hasta 4,5 MB. Las fotos se reducen
+// en el navegador antes de llegar aquí (ver lib/imagen.js); este límite
+// es la última red de seguridad, con un mensaje entendible.
+const MAX_BYTES = 4 * 1024 * 1024;
+
 export async function POST(request) {
   try {
     const formData = await request.formData();
@@ -18,6 +23,17 @@ export async function POST(request) {
     }
     if (files.length > 6) {
       return NextResponse.json({ error: 'Máximo 6 fotos por producto' }, { status: 400 });
+    }
+
+    const pesado = files.find((f) => f.size > MAX_BYTES);
+    if (pesado) {
+      const mb = (pesado.size / 1024 / 1024).toFixed(1).replace('.', ',');
+      return NextResponse.json(
+        {
+          error: `La foto "${pesado.name || 'sin nombre'}" pesa ${mb} MB y el máximo es 4 MB. Vuelve a elegirla para que se reduzca automáticamente.`,
+        },
+        { status: 400 }
+      );
     }
 
     const supabase = getSupabaseAdmin();

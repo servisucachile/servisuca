@@ -10,6 +10,26 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { CATEGORIES, MAX_IMAGES } from '@/lib/constants';
 import { formatCLP } from '@/lib/utils';
+import { comprimirImagen, pesoLegible } from '@/lib/imagen';
+
+// Lee la respuesta del servidor sin romperse si no viene en JSON.
+// (Cuando el envío es muy pesado, el servidor responde texto plano y
+// el navegador lanzaba un error incomprensible para el usuario.)
+async function leerRespuesta(res) {
+  const texto = await res.text();
+  try {
+    return JSON.parse(texto);
+  } catch {
+    if (res.status === 413) {
+      throw new Error(
+        'La foto pesa demasiado para enviarla. Prueba con una imagen más liviana.'
+      );
+    }
+    throw new Error(
+      `El servidor respondió con un error (${res.status}). Revisa tu conexión e intenta de nuevo.`
+    );
+  }
+}
 
 const EMPTY_PRODUCT = {
   name: '',
@@ -40,6 +60,8 @@ export default function ProductForm({ initialProduct = null }) {
   const [newFiles, setNewFiles] = useState([]); // [{ file, preview }]
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
+  const [optimizando, setOptimizando] = useState(false); // comprimiendo fotos
+  const [progreso, setProgreso] = useState(''); // "Subiendo foto 2 de 4…"
 
   const totalImages = existingImages.length + newFiles.length;
 
@@ -66,19 +88,32 @@ export default function ProductForm({ initialProduct = null }) {
     else e.target.blur(); // último campo: cierra el teclado
   }
 
-  // Selección de fotos con vista previa inmediata
-  function handleFiles(e) {
+  // Selección de fotos: se reducen en el propio teléfono antes de subirlas.
+  // Una foto de iPhone pesa varios MB y el servidor solo acepta hasta 4,5 MB.
+  async function handleFiles(e) {
     const files = Array.from(e.target.files || []);
+    e.target.value = ''; // permite volver a elegir el mismo archivo
+    if (files.length === 0) return;
+
     const available = MAX_IMAGES - totalImages;
     if (files.length > available) {
       alert(`Solo puedes agregar ${available} foto(s) más (máximo ${MAX_IMAGES} por producto).`);
     }
-    const accepted = files.slice(0, available).map((file) => ({
-      file,
-      preview: URL.createObjectURL(file),
-    }));
-    setNewFiles((prev) => [...prev, ...accepted]);
-    e.target.value = ''; // permite volver a elegir el mismo archivo
+
+    setError('');
+    setOptimizando(true);
+    try {
+      const aceptadas = [];
+      for (const original of files.slice(0, available)) {
+        const file = await comprimirImagen(original);
+        aceptadas.push({ file, preview: URL.createObjectURL(file) });
+      }
+      setNewFiles((prev) => [...prev, ...aceptadas]);
+    } catch {
+      setError('No se pudieron preparar las fotos. Intenta con otras imágenes.');
+    } finally {
+      setOptimizando(false);
+    }
   }
 
   function removeNewFile(index) {
@@ -101,19 +136,22 @@ export default function ProductForm({ initialProduct = null }) {
 
     setSaving(true);
     try {
-      // 1. Subir las fotos nuevas a Supabase Storage
-      let uploadedUrls = [];
-      if (newFiles.length > 0) {
+      // 1. Subir las fotos nuevas a Supabase Storage, DE UNA EN UNA.
+      // Enviarlas todas juntas superaba el límite de tamaño del servidor.
+      const uploadedUrls = [];
+      for (let i = 0; i < newFiles.length; i++) {
+        setProgreso(`Subiendo foto ${i + 1} de ${newFiles.length}…`);
         const formData = new FormData();
-        newFiles.forEach(({ file }) => formData.append('files', file));
+        formData.append('files', newFiles[i].file);
         const uploadRes = await fetch('/api/admin/upload', {
           method: 'POST',
           body: formData,
         });
-        const uploadData = await uploadRes.json();
+        const uploadData = await leerRespuesta(uploadRes);
         if (!uploadRes.ok) throw new Error(uploadData.error || 'Error al subir las fotos');
-        uploadedUrls = uploadData.urls;
+        uploadedUrls.push(...uploadData.urls);
       }
+      setProgreso('Guardando producto…');
 
       // 2. Guardar el producto con todas las fotos (existentes + nuevas)
       const payload = {
@@ -128,7 +166,7 @@ export default function ProductForm({ initialProduct = null }) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
       });
-      const data = await res.json();
+      const data = await leerRespuesta(res);
       if (!res.ok) throw new Error(data.error || 'Error al guardar el producto');
 
       router.push('/admin');
@@ -136,6 +174,7 @@ export default function ProductForm({ initialProduct = null }) {
     } catch (err) {
       setError(err.message);
       setSaving(false);
+      setProgreso('');
     }
   }
 
@@ -272,6 +311,11 @@ export default function ProductForm({ initialProduct = null }) {
         <span className={labelClass}>
           Fotos ({totalImages}/{MAX_IMAGES}) — la primera es la foto principal
         </span>
+        {optimizando && (
+          <p className="mb-2 text-xs text-brand-300">
+            Preparando las fotos… (se reducen automáticamente para que suban rápido)
+          </p>
+        )}
 
         <div className="grid grid-cols-3 gap-2">
           {/* Fotos existentes (edición) */}
@@ -294,7 +338,7 @@ export default function ProductForm({ initialProduct = null }) {
           ))}
 
           {/* Fotos nuevas con vista previa */}
-          {newFiles.map(({ preview }, i) => (
+          {newFiles.map(({ preview, file }, i) => (
             <div
               key={preview}
               className="relative aspect-square rounded-lg overflow-hidden border border-brand-500/60"
@@ -308,6 +352,9 @@ export default function ProductForm({ initialProduct = null }) {
               >
                 ✕
               </button>
+              <span className="absolute bottom-0 inset-x-0 bg-ink-950/75 text-[10px] text-ink-200 text-center py-0.5">
+                {pesoLegible(file.size)}
+              </span>
             </div>
           ))}
 
@@ -410,10 +457,16 @@ export default function ProductForm({ initialProduct = null }) {
         </p>
       )}
 
+      {saving && progreso && (
+        <p className="rounded-lg bg-brand-600/10 border border-brand-600/30 px-4 py-3 text-sm text-brand-300">
+          {progreso}
+        </p>
+      )}
+
       <div className="flex gap-3">
         <button
           type="submit"
-          disabled={saving}
+          disabled={saving || optimizando}
           className="flex-1 rounded-lg bg-brand-600 py-3 font-bold text-white hover:bg-brand-500 transition-colors disabled:opacity-50"
         >
           {saving ? 'Guardando…' : isEditing ? 'Guardar cambios' : 'Publicar producto'}
