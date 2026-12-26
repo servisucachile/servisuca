@@ -2,13 +2,14 @@
 
 // ============================================================
 // GALERÍA DE FOTOS NAVEGABLE (página de producto)
-// Foto grande + miniaturas + flechas para pasar de foto
+// Se desliza con el dedo; también con flechas y miniaturas
 // ============================================================
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import Image from 'next/image';
 
 export default function Gallery({ images, alt }) {
   const [index, setIndex] = useState(0);
+  const track = useRef(null);
   const total = images?.length || 0;
 
   if (total === 0) {
@@ -19,21 +20,38 @@ export default function Gallery({ images, alt }) {
     );
   }
 
-  const prev = () => setIndex((i) => (i - 1 + total) % total);
-  const next = () => setIndex((i) => (i + 1) % total);
+  // El desplazamiento manda: el número de foto se calcula desde ahí
+  const goTo = (i) => {
+    const el = track.current;
+    el.scrollTo({ left: ((i + total) % total) * el.clientWidth, behavior: 'smooth' });
+  };
+  const prev = () => goTo(index - 1);
+  const next = () => goTo(index + 1);
+  const handleScroll = (e) =>
+    setIndex(Math.round(e.currentTarget.scrollLeft / e.currentTarget.clientWidth));
 
   return (
     <div>
       {/* Foto principal */}
       <div className="relative aspect-[4/3] rounded-xl overflow-hidden bg-ink-900 border border-ink-800">
-        <Image
-          src={images[index]}
-          alt={`${alt} - foto ${index + 1}`}
-          fill
-          priority={index === 0}
-          sizes="(max-width: 1024px) 100vw, 50vw"
-          className="object-contain"
-        />
+        <div
+          ref={track}
+          onScroll={handleScroll}
+          className="flex h-full snap-x snap-mandatory overflow-x-auto scrollbar-hide"
+        >
+          {images.map((img, i) => (
+            <div key={img} className="relative h-full w-full shrink-0 snap-center">
+              <Image
+                src={img}
+                alt={`${alt} - foto ${i + 1}`}
+                fill
+                priority={i === 0}
+                sizes="(max-width: 1024px) 100vw, 50vw"
+                className="object-contain"
+              />
+            </div>
+          ))}
+        </div>
 
         {total > 1 && (
           <>
@@ -64,7 +82,7 @@ export default function Gallery({ images, alt }) {
           {images.map((img, i) => (
             <button
               key={i}
-              onClick={() => setIndex(i)}
+              onClick={() => goTo(i)}
               aria-label={`Ver foto ${i + 1}`}
               className={`relative shrink-0 h-16 w-20 rounded-lg overflow-hidden border-2 transition-colors ${
                 i === index ? 'border-brand-500' : 'border-ink-700 hover:border-ink-500'

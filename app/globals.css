@@ -81,3 +81,8 @@ input[type='number'] {
 .safe-bottom {
   bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px));
 }
+
+/* Barra fija de la ficha de producto, sobre la zona segura del iPhone */
+.safe-bar {
+  padding-bottom: calc(0.75rem + env(safe-area-inset-bottom, 0px));
+}

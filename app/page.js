@@ -11,6 +11,7 @@ import Footer from '@/components/Footer';
 import CategoryFilter from '@/components/CategoryFilter';
 import ProductCard from '@/components/ProductCard';
 import FloatingWhatsApp from '@/components/FloatingWhatsApp';
+import RequestEquipment from '@/components/RequestEquipment';
 
 export const dynamic = 'force-dynamic';
 export const fetchCache = 'force-no-store';
@@ -30,6 +31,10 @@ export default async function HomePage({ searchParams }) {
     : products;
 
   const sorted = sortProducts(filtered);
+  const categories = CATEGORIES.map((name) => ({
+    name,
+    count: products.filter((p) => p.category === name).length,
+  })).filter((c) => c.count > 0);
   const availableCount = products.filter((p) => p.status === 'available').length;
 
   return (
@@ -60,7 +65,9 @@ export default async function HomePage({ searchParams }) {
       </section>
 
       {/* Barra de filtros por categoría */}
-      <CategoryFilter categories={CATEGORIES} active={activeCategory} />
+      {categories.length > 1 && (
+        <CategoryFilter categories={categories} total={products.length} active={activeCategory} />
+      )}
 
       {/* Grid de productos */}
       <main className="flex-1 max-w-6xl mx-auto w-full px-4 py-6">
@@ -81,7 +88,7 @@ export default async function HomePage({ searchParams }) {
                 : 'Pronto publicaremos nuevos equipos.'}
             </p>
             <p className="mt-2 text-sm">
-              Consúltanos por WhatsApp: llegan equipos nuevos cada semana.
+              Dinos por WhatsApp qué equipo necesitas.
             </p>
           </div>
         ) : (
@@ -91,6 +98,7 @@ export default async function HomePage({ searchParams }) {
             ))}
           </div>
         )}
+        <RequestEquipment whatsapp={whatsapp} />
       </main>
 
       <Footer whatsapp={whatsapp} />

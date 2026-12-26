@@ -1,13 +1,13 @@
 import Image from 'next/image';
 import Link from 'next/link';
-import { formatCLP, slugify } from '@/lib/utils';
+import { brandModel, formatCLP, formatVoltage, slugify } from '@/lib/utils';
 import { CONDITION_LABELS, STATUS_LABELS } from '@/lib/constants';
 
 // Colores de los badges de estado (semáforo: verde / amarillo / gris)
 const STATUS_STYLES = {
-  available: 'bg-emerald-500/15 text-emerald-400 border-emerald-500/40',
-  reserved: 'bg-amber-500/15 text-amber-400 border-amber-500/40',
-  sold: 'bg-ink-500/15 text-ink-400 border-ink-500/40',
+  available: 'bg-emerald-700 text-white border-emerald-700',
+  reserved: 'bg-amber-400 text-ink-950 border-amber-400',
+  sold: 'bg-ink-700 text-ink-200 border-ink-700',
 };
 
 // Tarjeta de producto en el grid del catálogo
@@ -15,6 +15,7 @@ export default function ProductCard({ product }) {
   const isAvailable = product.status === 'available';
   const isSold = product.status === 'sold';
   const mainImage = product.images?.[0];
+  const specs = [brandModel(product), product.capacity?.trim().replace(/\.$/, ''), formatVoltage(product.voltage)].filter(Boolean);
 
   return (
     <Link
@@ -28,7 +29,7 @@ export default function ProductCard({ product }) {
         {mainImage ? (
           <Image
             src={mainImage}
-            alt={product.name}
+            alt={`${product.name.trim()} ${brandModel(product)}`.trim()}
             fill
             loading="lazy"
             sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
@@ -42,7 +43,7 @@ export default function ProductCard({ product }) {
 
         {/* Badge de estado (esquina superior izquierda) */}
         <span
-          className={`absolute top-2 left-2 rounded-full border px-2.5 py-0.5 text-xs font-semibold backdrop-blur ${STATUS_STYLES[product.status]}`}
+          className={`absolute top-2 left-2 rounded-full border px-2.5 py-0.5 text-xs font-semibold ${STATUS_STYLES[product.status]}`}
         >
           {STATUS_LABELS[product.status]}
         </span>
@@ -58,8 +59,8 @@ export default function ProductCard({ product }) {
           {CONDITION_LABELS[product.condition]}
         </span>
 
-        {/* Indicador de urgencia: solo en productos disponibles */}
-        {isAvailable && (
+        {/* Los reacondicionados son piezas únicas; los nuevos podrían no serlo */}
+        {isAvailable && product.condition === 'refurbished' && (
           <span className="absolute bottom-2 left-2 rounded bg-red-600 px-2 py-0.5 text-xs font-bold text-white uppercase tracking-wide">
             ⚡ Última unidad
           </span>
@@ -79,9 +80,15 @@ export default function ProductCard({ product }) {
         <h2 className="mt-0.5 font-semibold text-white leading-snug line-clamp-2">
           {product.name}
         </h2>
-        <p className="mt-2 text-lg font-bold text-brand-300">
-          {formatCLP(product.price)}
-        </p>
+        {specs.length > 0 && (
+          <p className="mt-1 text-sm text-ink-300">{specs.join(' · ')}</p>
+        )}
+        <div className="mt-2 flex items-center justify-between gap-2">
+          <p className="text-lg font-bold text-brand-300">{formatCLP(product.price)}</p>
+          <span className="text-sm font-medium text-ink-300 group-hover:text-white">
+            Ver fotos y detalles
+          </span>
+        </div>
       </div>
     </Link>
   );

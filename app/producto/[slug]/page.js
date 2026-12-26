@@ -5,20 +5,67 @@
 import { notFound, redirect } from 'next/navigation';
 import Link from 'next/link';
 import { fetchProducts, fetchWhatsappNumber } from '@/lib/supabase';
-import { formatCLP, slugify, whatsappUrl } from '@/lib/utils';
-import { CONDITION_LABELS, STATUS_LABELS } from '@/lib/constants';
+import {
+  brandModel,
+  formatCLP,
+  formatVoltage,
+  productMessage,
+  productTitle,
+  productUrl,
+  shareText,
+  slugify,
+  sortProducts,
+  whatsappUrl,
+} from '@/lib/utils';
+import { COMPANY_NAME, CONDITION_LABELS, STATUS_LABELS } from '@/lib/constants';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import Gallery from '@/components/Gallery';
+import ProductCard from '@/components/ProductCard';
+import RequestEquipment from '@/components/RequestEquipment';
+import ShareButton from '@/components/ShareButton';
 import WhatsAppIcon from '@/components/WhatsAppIcon';
 
 export const dynamic = 'force-dynamic';
 export const fetchCache = 'force-no-store';
 
+// Dudas típicas antes de comprar un equipo. Cada una abre WhatsApp
+// con la pregunta escrita, sin prometer condiciones en la página.
+const QUESTIONS = [
+  ['¿Puedo verlo funcionando?', '¿Puedo ir a verlo funcionando?'],
+  ['¿Hacen despacho?', '¿Hacen despacho y cuánto cuesta a mi comuna?'],
+  ['¿Tiene garantía?', '¿Tiene garantía?'],
+  ['¿Cómo se paga?', '¿Qué formas de pago tienen?'],
+];
+
+// Datos que Google usa para mostrar precio y disponibilidad
+function structuredData(product) {
+  const available = product.status === 'available';
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'Product',
+    name: product.name.trim(),
+    description: (product.description || '').slice(0, 500),
+    image: product.images || [],
+    ...(product.brand && {
+      brand: { '@type': 'Brand', name: product.brand.replace(/\(.*?\)/g, '').trim() },
+    }),
+    ...(product.model && { model: product.model.trim() }),
+    offers: {
+      '@type': 'Offer',
+      url: productUrl(product),
+      price: product.price,
+      priceCurrency: 'CLP',
+      availability: `https://schema.org/${available ? 'InStock' : product.status === 'sold' ? 'SoldOut' : 'LimitedAvailability'}`,
+      itemCondition: `https://schema.org/${product.condition === 'new' ? 'NewCondition' : 'RefurbishedCondition'}`,
+      seller: { '@type': 'Organization', name: COMPANY_NAME },
+    },
+  };
+}
+
 // Busca el producto cuyo nombre coincide con el slug de la URL.
 // Si hay nombres repetidos, gana el más reciente.
-async function findProductBySlug(slug) {
-  const products = await fetchProducts();
+function findProductBySlug(products, slug) {
   if (products === null) return undefined; // no se pudo consultar
   const matches = products
     .filter((p) => slugify(p.name) === slug)
@@ -28,11 +75,12 @@ async function findProductBySlug(slug) {
 
 // Meta tags de SEO específicos del producto
 export async function generateMetadata({ params }) {
-  const product = await findProductBySlug(params.slug);
+  const product = findProductBySlug(await fetchProducts(), params.slug);
   if (product === undefined) return { title: 'Catálogo no disponible' };
   if (!product) return { title: 'Producto no encontrado' };
   return {
-    title: product.name,
+    title: productTitle(product),
+    alternates: { canonical: `/producto/${params.slug}` },
     description: `${product.name}. ${CONDITION_LABELS[product.condition]}, ${formatCLP(product.price)}. ${(product.description || '').slice(0, 150)}`,
     openGraph: {
       title: product.name,
@@ -43,10 +91,8 @@ export async function generateMetadata({ params }) {
 }
 
 export default async function ProductPage({ params }) {
-  const [product, whatsapp] = await Promise.all([
-    findProductBySlug(params.slug),
-    fetchWhatsappNumber(),
-  ]);
+  const [products, whatsapp] = await Promise.all([fetchProducts(), fetchWhatsappNumber()]);
+  const product = findProductBySlug(products, params.slug);
 
   // Si el catálogo no responde, la portada muestra el aviso con WhatsApp
   if (product === undefined) redirect('/');
@@ -56,18 +102,42 @@ export default async function ProductPage({ params }) {
   const isSold = product.status === 'sold';
 
   // Mensaje predefinido de WhatsApp para este producto
-  const waMessage = `Hola, estoy interesado en ${product.name}. ¿Está disponible?`;
+  const waLink = whatsappUrl(
+    whatsapp,
+    productMessage(
+      product,
+      isAvailable ? '¿Sigue disponible?' : '¿Tienen algún equipo similar disponible?'
+    )
+  );
+  const waLabel = isAvailable ? 'Consultar por WhatsApp' : 'Consultar equipos similares';
+
+  // Primer párrafo a la vista; el resto se abre con un toque
+  const [intro, ...rest] = (product.description || '').trim().split(/\n\s*\n/);
+  const moreDescription = rest.join('\n\n');
+
+  // Otros equipos disponibles: primero los de la misma categoría
+  const others = sortProducts(
+    products.filter((p) => p.id !== product.id && p.status === 'available')
+  )
+    .sort((a, b) => (b.category === product.category) - (a.category === product.category))
+    .slice(0, 3);
 
   // Ficha técnica: solo se muestran los campos que tienen valor
   const specs = [
     ['Marca', product.brand],
     ['Modelo', product.model],
     ['Capacidad', product.capacity],
-    ['Voltaje', product.voltage],
+    ['Voltaje', formatVoltage(product.voltage)],
   ].filter(([, value]) => value);
 
   return (
     <div className="min-h-screen flex flex-col">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(structuredData(product)).replace(/</g, '\\u003c'),
+        }}
+      />
       <Header whatsapp={whatsapp} />
 
       <main className="flex-1 max-w-6xl mx-auto w-full px-4 py-6">
@@ -120,7 +190,7 @@ export default async function ProductPage({ params }) {
             </p>
 
             {/* Urgencia */}
-            {isAvailable && (
+            {isAvailable && product.condition === 'refurbished' && (
               <p className="mt-3 inline-flex items-center gap-2 rounded-lg bg-red-600/10 border border-red-600/30 px-3 py-2 text-sm font-semibold text-red-400">
                 ⚡ Última unidad: stock limitado, no se repite
               </p>
@@ -138,29 +208,37 @@ export default async function ProductPage({ params }) {
 
             {/* Botón grande de WhatsApp */}
             <a
-              href={whatsappUrl(whatsapp, waMessage)}
+              href={waLink}
               target="_blank"
               rel="noopener noreferrer"
-              className="mt-6 flex w-full items-center justify-center gap-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 transition-colors px-6 py-4 text-lg font-bold text-white shadow-lg shadow-emerald-600/25"
+              className="mt-6 hidden w-full items-center justify-center gap-3 lg:flex rounded-xl bg-emerald-700 hover:bg-emerald-600 transition-colors px-6 py-4 text-lg font-bold text-white shadow-lg shadow-emerald-600/25"
             >
               <WhatsAppIcon className="w-6 h-6" />
-              {isAvailable ? 'Consultar por WhatsApp' : 'Consultar equipos similares'}
+              {waLabel}
             </a>
-            <p className="mt-2 text-center text-xs text-ink-500">
-              Respuesta rápida en horario comercial
-            </p>
-
-            {/* Descripción */}
-            {product.description && (
-              <div className="mt-8">
-                <h2 className="text-sm font-bold uppercase tracking-wide text-ink-400">
-                  Descripción
-                </h2>
-                <p className="mt-2 text-ink-200 whitespace-pre-line leading-relaxed">
-                  {product.description}
-                </p>
+            {isAvailable && (
+              <div className="mt-4">
+                <p className="text-sm text-ink-300">Pregunta directo:</p>
+                <div className="mt-2 flex flex-wrap gap-2">
+                  {QUESTIONS.map(([label, question]) => (
+                    <a
+                      key={label}
+                      href={whatsappUrl(whatsapp, productMessage(product, question))}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="rounded-full border border-ink-600 px-4 py-2.5 text-sm text-ink-100 transition-colors hover:border-emerald-500"
+                    >
+                      {label}
+                    </a>
+                  ))}
+                </div>
               </div>
             )}
+            <ShareButton
+              text={shareText(product)}
+              label="Compartir este equipo"
+              className="mt-4 w-full rounded-xl border border-ink-700 px-4 py-3 text-sm font-medium text-ink-200 transition-colors hover:bg-ink-800"
+            />
 
             {/* Ficha técnica (solo si hay datos) */}
             {specs.length > 0 && (
@@ -178,11 +256,59 @@ export default async function ProductPage({ params }) {
                 </dl>
               </div>
             )}
+
+            {/* Descripción */}
+            {product.description && (
+              <div className="mt-8">
+                <h2 className="text-sm font-bold uppercase tracking-wide text-ink-400">
+                  Descripción
+                </h2>
+                <p className="mt-2 text-ink-200 whitespace-pre-line leading-relaxed">
+                  {intro}
+                </p>
+                {moreDescription && (
+                  <details className="group mt-3">
+                    <summary className="cursor-pointer py-2 text-sm font-semibold text-brand-300 group-open:hidden">
+                      Ver descripción completa
+                    </summary>
+                    <p className="text-ink-200 whitespace-pre-line leading-relaxed">
+                      {moreDescription}
+                    </p>
+                  </details>
+                )}
+              </div>
+            )}
           </div>
         </div>
+
+        {others.length > 0 && (
+          <section className="mt-12">
+            <h2 className="text-lg font-bold text-white">Otros equipos disponibles</h2>
+            <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {others.map((p) => (
+                <ProductCard key={p.id} product={p} />
+              ))}
+            </div>
+          </section>
+        )}
+        <RequestEquipment whatsapp={whatsapp} />
       </main>
 
       <Footer whatsapp={whatsapp} />
+
+      {/* Celular: precio y WhatsApp siempre a mano */}
+      <div className="safe-bar sticky bottom-0 z-40 flex items-center gap-3 border-t border-ink-700 bg-ink-950 px-4 pt-3 lg:hidden">
+        <p className="shrink-0 text-lg font-bold text-white">{formatCLP(product.price)}</p>
+        <a
+          href={waLink}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="flex flex-1 items-center justify-center gap-2 rounded-lg bg-emerald-700 px-3 py-3 font-bold text-white"
+        >
+          <WhatsAppIcon className="h-5 w-5" />
+          {isAvailable ? 'Consultar' : 'Ver similares'}
+        </a>
+      </div>
     </div>
   );
 }

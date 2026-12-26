@@ -309,7 +309,7 @@ export default function ProductForm({ initialProduct = null }) {
       {/* Fotos */}
       <div>
         <span className={labelClass}>
-          Fotos ({totalImages}/{MAX_IMAGES}) — la primera es la foto principal
+          Fotos ({totalImages}/{MAX_IMAGES}), la primera es la foto principal
         </span>
         {optimizando && (
           <p className="mb-2 text-xs text-brand-300">

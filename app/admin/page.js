@@ -9,7 +9,8 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import AdminNav from '@/components/AdminNav';
-import { formatCLP } from '@/lib/utils';
+import ShareButton from '@/components/ShareButton';
+import { formatCLP, shareText } from '@/lib/utils';
 import { STATUS_LABELS, CONDITION_LABELS } from '@/lib/constants';
 
 const STATUS_BUTTON_STYLES = {
@@ -118,7 +119,7 @@ export default function AdminPage() {
         {loading && <p className="mt-8 text-center text-ink-500">Cargando…</p>}
         {error && (
           <p className="mt-6 rounded-lg bg-red-500/10 border border-red-500/30 px-4 py-3 text-sm text-red-400">
-            {error} — Revisa que Supabase esté configurado (ver README.md).
+            {error}. Revisa que Supabase esté configurado (ver README.md).
           </p>
         )}
         {!loading && !error && products.length === 0 && (
@@ -198,6 +199,13 @@ export default function AdminPage() {
                   </button>
                 ))}
               </div>
+              {p.status === 'available' && (
+                <ShareButton
+                  text={shareText(p)}
+                  label="Compartir en grupos o Marketplace"
+                  className="mt-2 w-full rounded-lg border border-ink-700 py-2.5 text-xs font-bold text-ink-200 hover:bg-ink-800"
+                />
+              )}
             </li>
           ))}
         </ul>

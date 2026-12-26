@@ -1,9 +1,9 @@
 import './globals.css';
-import { COMPANY_NAME, COMPANY_FULL_NAME, TAGLINE } from '@/lib/constants';
+import { COMPANY_NAME, COMPANY_FULL_NAME, TAGLINE, SITE_URL } from '@/lib/constants';
 
 // Meta tags de SEO para todo el sitio
 export const metadata = {
-  metadataBase: new URL('https://servisuca.vercel.app'),
+  metadataBase: new URL(SITE_URL),
   title: {
     default: `${COMPANY_NAME} | ${TAGLINE}`,
     template: `%s | ${COMPANY_NAME}`,
