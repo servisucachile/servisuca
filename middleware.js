@@ -4,8 +4,9 @@
 // La sesión es una cookie que se crea al iniciar sesión en /admin/login.
 // ============================================================
 import { NextResponse } from 'next/server';
+import { sessionToken } from '@/lib/session';
 
-export function middleware(request) {
+export async function middleware(request) {
   const { pathname } = request.nextUrl;
 
   // La página de login siempre es accesible
@@ -31,11 +32,11 @@ export function middleware(request) {
     return NextResponse.redirect(loginUrl);
   }
 
-  const expectedToken = btoa(`${user}:${pass}`);
+  const expectedToken = await sessionToken(user, pass);
 
-  const sessionToken = request.cookies.get('servisuca_session')?.value;
+  const cookieToken = request.cookies.get('servisuca_session')?.value;
 
-  if (sessionToken === expectedToken) {
+  if (cookieToken === expectedToken) {
     return NextResponse.next(); // sesión válida, dejar pasar
   }
 

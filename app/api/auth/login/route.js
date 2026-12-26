@@ -4,6 +4,7 @@
 // y crea la cookie de sesión.
 // ============================================================
 import { NextResponse } from 'next/server';
+import { sessionToken } from '@/lib/session';
 
 export async function POST(request) {
   const { username, password } = await request.json();
@@ -24,7 +25,7 @@ export async function POST(request) {
   }
 
   if (username === user && password === pass) {
-    const token = Buffer.from(`${user}:${pass}`).toString('base64');
+    const token = await sessionToken(user, pass);
     const response = NextResponse.json({ ok: true });
     response.cookies.set('servisuca_session', token, {
       httpOnly: true,

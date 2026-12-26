@@ -16,10 +16,12 @@ export const dynamic = 'force-dynamic';
 export const fetchCache = 'force-no-store';
 
 export default async function HomePage({ searchParams }) {
-  const [products, whatsapp] = await Promise.all([
+  const [result, whatsapp] = await Promise.all([
     fetchProducts(),
     fetchWhatsappNumber(),
   ]);
+  const loadFailed = result === null;
+  const products = result || [];
 
   // Filtro por categoría desde la URL: /?categoria=Hornos+y+Cocción
   const activeCategory = searchParams?.categoria || null;
@@ -43,7 +45,7 @@ export default async function HomePage({ searchParams }) {
           </h1>
           <p className="mt-2 text-ink-300 text-sm sm:text-base max-w-2xl">
             Stock limitado y en constante rotación. Cada equipo es único: si lo
-            ves disponible, consúltalo hoy — mañana puede estar vendido.
+            ves disponible, consúltalo hoy: mañana puede estar vendido.
           </p>
           {availableCount > 0 && (
             <p className="mt-3 inline-flex items-center gap-2 text-sm font-medium text-emerald-400">
@@ -62,7 +64,16 @@ export default async function HomePage({ searchParams }) {
 
       {/* Grid de productos */}
       <main className="flex-1 max-w-6xl mx-auto w-full px-4 py-6">
-        {sorted.length === 0 ? (
+        {loadFailed ? (
+          <div className="text-center py-20 text-ink-400">
+            <p className="text-lg font-medium">
+              No pudimos cargar el catálogo en este momento.
+            </p>
+            <p className="mt-2 text-sm">
+              Escríbenos por WhatsApp y te contamos qué equipos hay disponibles.
+            </p>
+          </div>
+        ) : sorted.length === 0 ? (
           <div className="text-center py-20 text-ink-400">
             <p className="text-lg font-medium">
               {activeCategory

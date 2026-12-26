@@ -9,7 +9,7 @@ export default function Header({ whatsapp }) {
   return (
     <header className="sticky top-0 z-40 border-b border-ink-800 bg-ink-950/95 backdrop-blur">
       <div className="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
-        <Link href="/" className="min-w-0 shrink" aria-label={`${COMPANY_NAME} — inicio`}>
+        <Link href="/" className="min-w-0 shrink" aria-label={`${COMPANY_NAME}, inicio`}>
           <LogoHorizontal />
           <span className="mt-0.5 block text-[9px] sm:text-[10px] uppercase tracking-[0.18em] text-ink-400 truncate">
             {TAGLINE}

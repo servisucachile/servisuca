@@ -2,7 +2,7 @@
 // PÁGINA INDIVIDUAL DE PRODUCTO
 // URL amigable: /producto/nombre-del-producto
 // ============================================================
-import { notFound } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
 import Link from 'next/link';
 import { fetchProducts, fetchWhatsappNumber } from '@/lib/supabase';
 import { formatCLP, slugify, whatsappUrl } from '@/lib/utils';
@@ -19,6 +19,7 @@ export const fetchCache = 'force-no-store';
 // Si hay nombres repetidos, gana el más reciente.
 async function findProductBySlug(slug) {
   const products = await fetchProducts();
+  if (products === null) return undefined; // no se pudo consultar
   const matches = products
     .filter((p) => slugify(p.name) === slug)
     .sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
@@ -28,10 +29,11 @@ async function findProductBySlug(slug) {
 // Meta tags de SEO específicos del producto
 export async function generateMetadata({ params }) {
   const product = await findProductBySlug(params.slug);
+  if (product === undefined) return { title: 'Catálogo no disponible' };
   if (!product) return { title: 'Producto no encontrado' };
   return {
     title: product.name,
-    description: `${product.name} — ${CONDITION_LABELS[product.condition]} — ${formatCLP(product.price)}. ${(product.description || '').slice(0, 150)}`,
+    description: `${product.name}. ${CONDITION_LABELS[product.condition]}, ${formatCLP(product.price)}. ${(product.description || '').slice(0, 150)}`,
     openGraph: {
       title: product.name,
       description: `${CONDITION_LABELS[product.condition]} · ${formatCLP(product.price)}`,
@@ -46,6 +48,8 @@ export default async function ProductPage({ params }) {
     fetchWhatsappNumber(),
   ]);
 
+  // Si el catálogo no responde, la portada muestra el aviso con WhatsApp
+  if (product === undefined) redirect('/');
   if (!product) notFound();
 
   const isAvailable = product.status === 'available';
@@ -118,7 +122,7 @@ export default async function ProductPage({ params }) {
             {/* Urgencia */}
             {isAvailable && (
               <p className="mt-3 inline-flex items-center gap-2 rounded-lg bg-red-600/10 border border-red-600/30 px-3 py-2 text-sm font-semibold text-red-400">
-                ⚡ Última unidad — stock limitado, no se repite
+                ⚡ Última unidad: stock limitado, no se repite
               </p>
             )}
             {product.status === 'reserved' && (

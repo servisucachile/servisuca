@@ -54,7 +54,7 @@ export function LogoFull({ className = 'w-52' }) {
   return (
     <Image
       src="/logo-servisuca-blanco.png"
-      alt={`${COMPANY_NAME} — Implementos Gastronómicos`}
+      alt={`${COMPANY_NAME}, implementos gastronómicos`}
       width={720}
       height={375}
       sizes="256px"
